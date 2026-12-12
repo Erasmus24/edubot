@@ -1,23 +1,587 @@
-:root { --green: #1f6f50; }
-* { box-sizing: border-box; }
-body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: #fbfaf6; color: #1d2420; }
-header { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; padding: .75rem 1.25rem; background: var(--green); color: #fff; }
-h1 { font-size: 1.25rem; margin: 0 auto 0 0; }
-select, input, button { font: inherit; padding: .35rem .6rem; border: 1px solid #bbc5bd; border-radius: 6px; }
-button { background: var(--green); color: #fff; border-color: var(--green); cursor: pointer; }
-button:disabled { opacity: .5; cursor: default; }
-input[type=file] { border: 0; max-width: 15rem; }
-main { display: grid; grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr); height: calc(100vh - 62px); }
-article { overflow: auto; padding: 1.5rem 2.5rem; font-size: 1.15rem; line-height: 1.8; }
-.book-text { white-space: pre-line; max-width: 65ch; }
-aside { display: flex; flex-direction: column; min-height: 0; padding: 1rem; border-left: 1px solid #dde3dc; background: #fff; }
-form { display: flex; gap: .5rem; }
-form input { flex: 1; min-width: 0; }
-.log { flex: 1; overflow: auto; display: flex; flex-direction: column; gap: .6rem; padding: .5rem 0; }
-.msg { padding: .6rem .8rem; border-radius: 10px; flex-shrink: 0; }
-.learner { align-self: flex-end; background: #dcefe4; max-width: 85%; }
-.helper { background: #f0f1ec; }
-.help { background: #fff0d6; border: 2px solid #b86e00; }
-.note { font-size: .85rem; color: #55605a; margin: .5rem 0; }
-button.link { background: none; border: 0; color: var(--green); text-decoration: underline; padding: 0; }
-@media (max-width: 800px) { main { grid-template-columns: 1fr; height: auto; } aside { min-height: 70vh; } }
+@font-face {
+    font-family: Montserrat;
+    src: url("/_content/Edufern.UI/fonts/montserrat-latin-300.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 300;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: Montserrat;
+    src: url("/_content/Edufern.UI/fonts/montserrat-latin-400.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: Montserrat;
+    src: url("/_content/Edufern.UI/fonts/montserrat-latin-700.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+}
+
+:root {
+    color-scheme: light;
+    --ink: #19313b;
+    --muted: #3e5863;
+    --blue: #176d91;
+    --sky: #a9d8e9;
+    --sky-border: #8dbfd1;
+    --paper: #ffffff;
+    --canvas: #f3f9fb;
+    --amber-ink: #663b00;
+    --amber-bg: #fff1cc;
+    --amber-border: #a65c00;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    min-width: 320px;
+    min-height: 100%;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: Montserrat, Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+button,
+input,
+select {
+    font: inherit;
+}
+
+button,
+select,
+input {
+    color: var(--ink);
+}
+
+:focus-visible {
+    outline: 3px solid #124c68;
+    outline-offset: 3px;
+}
+
+.site-header {
+    flex: 0 0 auto;
+}
+
+.top-bar {
+    display: flex;
+    min-height: 42px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .3rem clamp(1rem, 5vw, 4.5rem);
+    background: #333333;
+    color: #ffffff;
+}
+
+.top-bar p {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: .045em;
+    text-transform: uppercase;
+}
+
+.offline-pill {
+    display: inline-flex;
+    min-height: 32px;
+    align-items: center;
+    padding: .15rem 1rem;
+    border-radius: 999px;
+    background: var(--sky);
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.main-header {
+    display: flex;
+    min-height: 76px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: .75rem clamp(1rem, 5vw, 4.5rem);
+    background: var(--paper);
+}
+
+.brand {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: .55rem;
+    color: #111111;
+    white-space: nowrap;
+}
+
+.brand-icon {
+    width: 34px;
+    height: 34px;
+    fill: none;
+    stroke: #4b9fc3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+}
+
+.brand-icon circle {
+    stroke-width: 2.5;
+}
+
+.wordmark {
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -.075em;
+    line-height: 1;
+}
+
+.brand-divider {
+    width: 1px;
+    height: 26px;
+    margin: 0 .1rem;
+    background: #a8bbc3;
+}
+
+.brand-label {
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .45rem;
+}
+
+.reader-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .65rem 1rem;
+}
+
+.nav-control {
+    display: flex;
+    min-width: 140px;
+    flex-direction: column;
+    gap: .15rem;
+}
+
+.nav-control > span,
+.add-book-control > span {
+    color: var(--muted);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: .045em;
+    text-transform: uppercase;
+}
+
+.nav-control select {
+    width: 100%;
+    min-height: 38px;
+    padding: .3rem 2rem .3rem .65rem;
+    border: 1px solid #7894a0;
+    border-radius: 10px;
+    background-color: var(--paper);
+}
+
+.add-book-control {
+    display: flex;
+    min-width: 210px;
+    flex-direction: column;
+    gap: .15rem;
+}
+
+.add-book-control input[type="file"] {
+    width: 100%;
+    min-height: 38px;
+    font-size: 1rem;
+}
+
+.add-book-control input::file-selector-button {
+    min-height: 36px;
+    margin-right: .45rem;
+    padding: .25rem .8rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--blue);
+    color: #ffffff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.hero-band {
+    display: flex;
+    min-height: 126px;
+    flex: 0 0 auto;
+    align-items: center;
+    padding: 1.1rem clamp(1.25rem, 8vw, 7rem);
+    background: var(--sky);
+}
+
+.hero-content {
+    width: min(100%, 1200px);
+    margin: 0 auto;
+}
+
+.hero-eyebrow,
+.card-eyebrow {
+    margin: 0 0 .15rem;
+    color: #27576b;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: .075em;
+    text-transform: uppercase;
+}
+
+.hero-content h1 {
+    margin: 0;
+    color: var(--ink);
+    font-size: clamp(2rem, 3.2vw, 2.8rem);
+    font-weight: 300;
+    line-height: 1.15;
+}
+
+.hero-subtitle {
+    margin: .15rem 0 0;
+    color: var(--ink);
+    font-size: 1rem;
+}
+
+.reader-workspace {
+    display: grid;
+    width: min(100%, 1520px);
+    min-height: 0;
+    flex: 1 1 auto;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+    gap: 1rem;
+    align-self: center;
+    padding: 1rem clamp(1rem, 4vw, 3.5rem);
+}
+
+.reading-card,
+.chat-card {
+    min-width: 0;
+    min-height: 0;
+    border: 1px solid var(--sky-border);
+    border-radius: 28px;
+    background: var(--paper);
+    box-shadow: 0 5px 18px rgb(25 49 59 / 7%);
+}
+
+.reading-card {
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+    padding: 1.15rem 1.5rem;
+}
+
+.card-heading h2,
+.chat-heading h2 {
+    margin: 0;
+    color: var(--blue);
+    font-size: 1.3rem;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.card-eyebrow {
+    margin-bottom: .15rem;
+}
+
+.book-text {
+    max-width: 72ch;
+    margin: .7rem 0 0;
+    color: var(--ink);
+    font-size: 1.05rem;
+    line-height: 1.7;
+    white-space: pre-line;
+}
+
+.chat-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 1rem 1.15rem .85rem;
+}
+
+.chat-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+}
+
+.load-button,
+.ask-button {
+    min-height: 42px;
+    padding: .45rem 1.15rem;
+    border: 1px solid var(--blue);
+    border-radius: 999px;
+    background: var(--blue);
+    color: #ffffff;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: .025em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.load-button:hover,
+.ask-button:hover,
+.add-book-control input::file-selector-button:hover {
+    background: #125875;
+}
+
+button:disabled,
+input:disabled {
+    opacity: .58;
+    cursor: not-allowed;
+}
+
+.model-status {
+    min-height: 1.5rem;
+    margin: .4rem 0 0;
+    color: var(--muted);
+    font-size: 1rem;
+}
+
+.log {
+    display: flex;
+    min-height: 5rem;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: .6rem;
+    overflow: auto;
+    padding: .5rem .15rem;
+}
+
+.empty-chat {
+    margin: auto;
+    color: var(--muted);
+    font-size: 1rem;
+    text-align: center;
+}
+
+.msg {
+    flex-shrink: 0;
+    padding: .65rem .85rem;
+    border: 1px solid #d5e5eb;
+    border-radius: 16px;
+    background: #f1f7f9;
+    color: var(--ink);
+    font-size: 1rem;
+    overflow-wrap: anywhere;
+}
+
+.learner {
+    max-width: 88%;
+    align-self: flex-end;
+    border-color: #9ecfe0;
+    background: #e6f4f8;
+}
+
+.help {
+    border: 2px solid var(--amber-border);
+    background: var(--amber-bg);
+    color: var(--amber-ink);
+}
+
+.msg details {
+    margin-top: .5rem;
+    padding-top: .45rem;
+    border-top: 1px solid #aebfc5;
+}
+
+.msg summary {
+    color: #155e7c;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.msg details p {
+    margin: .45rem 0 0;
+}
+
+.question-form {
+    display: flex;
+    flex: 0 0 auto;
+    gap: .5rem;
+    padding-top: .4rem;
+}
+
+.question-form input {
+    min-width: 0;
+    min-height: 44px;
+    flex: 1 1 auto;
+    padding: .45rem .75rem;
+    border: 1px solid #7894a0;
+    border-radius: 12px;
+    background: #ffffff;
+    font-size: 1rem;
+}
+
+.chat-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    padding-top: .5rem;
+    color: var(--muted);
+    font-size: 1rem;
+}
+
+.link-button {
+    padding: .15rem .25rem;
+    border: 0;
+    background: transparent;
+    color: #145f80;
+    font-size: 1rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: .15em;
+    cursor: pointer;
+}
+
+.site-footer {
+    display: grid;
+    flex: 0 0 auto;
+    justify-items: center;
+    gap: .1rem;
+    padding: .55rem 1rem;
+    background: var(--sky);
+    color: var(--ink);
+    text-align: center;
+}
+
+.site-footer p {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.4;
+}
+
+.site-footer .safety-message {
+    margin-bottom: .1rem;
+    padding: .1rem .7rem;
+    border: 1px solid var(--amber-border);
+    border-radius: 999px;
+    background: var(--amber-bg);
+    color: var(--amber-ink);
+    font-weight: 700;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+}
+
+@media (max-width: 900px) {
+    .main-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: .8rem;
+    }
+
+    .reader-nav {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .reader-workspace {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .reading-card {
+        min-height: 300px;
+    }
+
+    .chat-card {
+        min-height: 420px;
+    }
+}
+
+@media (max-width: 560px) {
+    .top-bar {
+        min-height: 44px;
+        padding-inline: 1rem;
+    }
+
+    .top-bar p {
+        font-size: 1rem;
+    }
+
+    .main-header {
+        padding: .85rem 1rem;
+    }
+
+    .reader-nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: end;
+        gap: .55rem;
+    }
+
+    .nav-control,
+    .add-book-control {
+        min-width: 0;
+    }
+
+    .add-book-control {
+        grid-column: 1 / -1;
+    }
+
+    .hero-band {
+        min-height: 118px;
+        padding-inline: 1rem;
+    }
+
+    .hero-content h1 {
+        font-size: 2rem;
+    }
+
+    .reader-workspace {
+        gap: .75rem;
+        padding: .75rem;
+    }
+
+    .reading-card {
+        min-height: 280px;
+        padding: 1rem;
+    }
+
+    .chat-card {
+        min-height: 420px;
+        padding: .9rem;
+    }
+
+    .chat-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .site-footer {
+        padding: .65rem .85rem;
+    }
+}
