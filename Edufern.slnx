@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="src/Edufern.Core/Edufern.Core.csproj" />
+  <Project Path="src/Edufern.Data/Edufern.Data.csproj" />
+  <Project Path="src/Edufern.AI/Edufern.AI.csproj" />
+  <Project Path="src/Edufern.UI/Edufern.UI.csproj" />
+  <Project Path="src/Edufern.Web/Edufern.Web.csproj" />
+  <Project Path="src/Edufern.Eval/Edufern.Eval.csproj" />
+  <Project Path="tests/Edufern.Checks/Edufern.Checks.csproj" />
+</Solution>

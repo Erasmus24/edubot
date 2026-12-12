@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <WindowsPackageType>None</WindowsPackageType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ApplicationTitle>Edufern Reader</ApplicationTitle>
+    <ApplicationId>za.co.edufern.reader</ApplicationId>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="$(MauiVersion)" />
+    <ProjectReference Include="../../src/Edufern.UI/Edufern.UI.csproj" />
+    <ProjectReference Include="../../src/Edufern.Data/Edufern.Data.csproj" />
+    <ProjectReference Include="../../src/Edufern.AI/Edufern.AI.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Edufern.UI/Edufern.UI.csproj" />
+    <ProjectReference Include="../Edufern.Data/Edufern.Data.csproj" />
+    <ProjectReference Include="../Edufern.AI/Edufern.AI.csproj" />
+  </ItemGroup>
+</Project>

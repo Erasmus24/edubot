@@ -1,0 +1,164 @@
+@inject IBookStore Store
+@inject ITextGenerator Model
+
+<header>
+    <h1>Edufern Reader</h1>
+    <label>Book
+        <select value="@_bookIndex" @onchange="e => Open(int.Parse((string)e.Value!))" disabled="@_busy">
+            @for (var i = 0; i < _books.Count; i++)
+            {
+                <option value="@i">@_books[i].Title</option>
+            }
+        </select>
+    </label>
+    @if (_book is not null)
+    {
+        <label>Chapter
+            <select @bind="_chapter">
+                @for (var i = 0; i < _book.Chapters.Count; i++)
+                {
+                    <option value="@i">@_book.Chapters[i].Title</option>
+                }
+            </select>
+        </label>
+    }
+    <label>Add a book (.txt or .md) <InputFile OnChange="AddBook" accept=".txt,.md" disabled="@_busy" /></label>
+</header>
+
+<main>
+    <article>
+        @if (_book is not null)
+        {
+            <h2>@_book.Chapters[_chapter].Title</h2>
+            <p class="book-text">@_book.Chapters[_chapter].Text</p>
+        }
+    </article>
+    <aside>
+        <button type="button" @onclick="Load" disabled="@(_busy || Model.IsReady)">Load helper</button>
+        <p class="note" role="status">@(_notice ?? Model.Status)</p>
+        <div class="log" aria-live="polite">
+            @foreach (var message in _messages)
+            {
+                <div class="msg @message.Css">
+                    @message.Text
+                    @if (message.Sources.Count > 0)
+                    {
+                        <details open="@message.ShowSources">
+                            <summary>Show where this came from</summary>
+                            @foreach (var source in message.Sources)
+                            {
+                                <p>@source.ChapterTitle: @source.Text</p>
+                            }
+                        </details>
+                    }
+                </div>
+            }
+        </div>
+        <form @onsubmit="Ask">
+            <input @bind="_question" maxlength="300" placeholder="Ask about your book" aria-label="Your question" autocomplete="off" />
+            <button type="submit" disabled="@_busy">Ask</button>
+        </form>
+        <p class="note">AI can make mistakes. Check the book. <button type="button" class="link" @onclick="_messages.Clear" disabled="@_busy">Clear chat</button></p>
+    </aside>
+</main>
+
+@code {
+    private sealed class Message
+    {
+        public string Css = "helper";
+        public string Text = "";
+        public IReadOnlyList<Passage> Sources = [];
+        public bool ShowSources;
+    }
+
+    // Chat is kept in memory only, never saved.
+    private readonly List<Message> _messages = [];
+    private List<SavedBook> _books = [];
+    private Book? _book;
+    private int _bookIndex;
+    private int _chapter;
+    private string _question = "";
+    private string? _notice;
+    private bool _busy;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _books = [new SavedBook(0, Sample.Title, Sample.Text), .. await Store.ListAsync()];
+        Open(0);
+    }
+
+    private void Open(int index)
+    {
+        _bookIndex = index;
+        _book = Book.Parse(_books[index].Title, _books[index].Text);
+        _chapter = 0;
+        _messages.Clear();
+    }
+
+    private async Task AddBook(InputFileChangeEventArgs e)
+    {
+        _busy = true;
+        _notice = null;
+        try
+        {
+            using var reader = new StreamReader(e.File.OpenReadStream(maxAllowedSize: 2_000_000));
+            var text = await reader.ReadToEndAsync();
+            var title = Path.GetFileNameWithoutExtension(e.File.Name);
+            if (Book.Parse(title, text).Chapters.Count == 0)
+            {
+                _notice = "That file has no readable text.";
+                return;
+            }
+            _books.Add(await Store.AddAsync(title, text));
+            Open(_books.Count - 1);
+        }
+        catch (IOException)
+        {
+            _notice = "Could not open that file. Books must be smaller than 2 MB.";
+        }
+        finally { _busy = false; }
+    }
+
+    private async Task Load()
+    {
+        _busy = true;
+        _notice = "Loading the helper…";
+        StateHasChanged();
+        await Task.Run(() => Model.LoadAsync());
+        _notice = null;
+        _busy = false;
+    }
+
+    private async Task Ask()
+    {
+        var question = _question.Trim();
+        if (_busy || question.Length == 0 || _book is null) return;
+        _busy = true;
+        _question = "";
+        _messages.Add(new Message { Css = "learner", Text = question });
+        var reply = new Message { Text = "Thinking…" };
+        _messages.Add(reply);
+        StateHasChanged();
+        try
+        {
+            var book = _book;
+            var chapter = _chapter;
+            // Run off the screen thread so the app stays responsive.
+            var result = await Task.Run(() => AnswerService.AskAsync(book, chapter, question, Model, partial =>
+            {
+                reply.Text = partial;
+                _ = InvokeAsync(StateHasChanged);
+            }));
+            reply.Text = result.Text;
+            reply.Sources = result.Sources;
+            reply.ShowSources = result.Type == AnswerType.Search;
+            if (result.Type == AnswerType.Help) reply.Css = "helper help";
+        }
+        catch (Exception error)
+        {
+            Console.Error.WriteLine(error);
+            reply.Text = "Something went wrong. Please restart the app.";
+        }
+        finally { _busy = false; }
+    }
+}
