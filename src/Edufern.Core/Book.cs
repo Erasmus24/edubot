@@ -7,7 +7,7 @@ public record Passage(int Chapter, string ChapterTitle, string Text);
 
 public record Book(string Title, IReadOnlyList<Chapter> Chapters, IReadOnlyList<Passage> Passages)
 {
-    private const int MaxWords = 110;
+    private const int MaxWords = 60;
 
     // Chapters start with a line like "# Title". Passages are built from whole sentences.
     public static Book Parse(string title, string text)
@@ -45,7 +45,8 @@ public record Book(string Title, IReadOnlyList<Chapter> Chapters, IReadOnlyList<
                     Push();
                     var last = chunk[^1];
                     chunk.Clear();
-                    if (last.Length <= 30) chunk.Add(last); // slight overlap
+                    if (last.Length <= 15 && last.Length + words.Length <= MaxWords)
+                        chunk.Add(last); // Keep a small overlap without exceeding the passage limit.
                 }
                 chunk.Add(words);
                 fresh = true;

@@ -1,6 +1,5 @@
 @inject IBookStore Store
 @inject ITextGenerator Model
-
 <header class="site-header">
     <div class="top-bar">
         <p>Offline reading helper</p>
@@ -51,7 +50,7 @@
     {
         <div class="hero-content">
             <p class="hero-eyebrow">Reading now</p>
-            <h1>@_book.Chapters[_chapter].Title</h1>
+            <h1 @key="_chapter">@_book.Chapters[_chapter].Title</h1>
             <p class="hero-subtitle">@_book.Title</p>
         </div>
     }
@@ -60,12 +59,12 @@
 <main class="reader-workspace">
     <article class="reading-card" aria-labelledby="reading-title">
         <div class="card-heading">
-            <p class="card-eyebrow">Your book</p>
-            <h2 id="reading-title">Chapter text</h2>
+            <p class="card-eyebrow">@_book?.Title</p>
+            <h2 id="reading-title">@(_book is not null ? _book.Chapters[_chapter].Title : "")</h2>
         </div>
         @if (_book is not null)
         {
-            <p class="book-text">@_book.Chapters[_chapter].Text</p>
+            <p class="book-text" @key="_chapter">@_book.Chapters[_chapter].Text</p>
         }
     </article>
     <aside class="chat-card" aria-labelledby="chat-title">
@@ -76,7 +75,13 @@
             </div>
             <button type="button" class="load-button" @onclick="Load" disabled="@(_busy || Model.IsReady)">Load helper</button>
         </div>
-        <p class="model-status" role="status">@(_notice ?? Model.Status)</p>
+        <p class="model-status" role="status">
+            @if (_busy)
+            {
+                <span class="loader" aria-hidden="true"></span>
+            }
+            @(_notice ?? Model.Status)
+        </p>
         <div class="log" aria-live="polite">
             @if (_messages.Count == 0)
             {
@@ -85,14 +90,33 @@
             @foreach (var message in _messages)
             {
                 <div class="msg @message.Css">
-                    @message.Text
+                    @if (_busy && message.Text == "Thinking…")
+                    {
+                        <span class="thinking-loader" aria-hidden="true"></span>
+                        <span>Thinking…</span>
+                    }
+                    else
+                    {
+                        @message.Text
+                    }
                     @if (message.Sources.Count > 0)
                     {
                         <details open="@message.ShowSources">
                             <summary>Show where this came from</summary>
                             @foreach (var source in message.Sources)
                             {
-                                <p>@source.ChapterTitle: @source.Text</p>
+                                var highlight = FindQuoteHighlight(source.Text, message.VerifiedQuote);
+                                <p>
+                                    @source.ChapterTitle:
+                                    @if (highlight is null)
+                                    {
+                                        @source.Text
+                                    }
+                                    else
+                                    {
+                                        <span>@highlight.Before</span><mark class="source-quote">@highlight.Quote</mark><span>@highlight.After</span>
+                                    }
+                                </p>
                             }
                         </details>
                     }
@@ -124,7 +148,10 @@
         public string Text = "";
         public IReadOnlyList<Passage> Sources = [];
         public bool ShowSources;
+        public string? VerifiedQuote;
     }
+
+    private sealed record QuoteHighlight(string Before, string Quote, string After);
 
     // Chat is kept in memory only, never saved.
     private readonly List<Message> _messages = [];
@@ -135,7 +162,6 @@
     private string _question = "";
     private string? _notice;
     private bool _busy;
-
     protected override async Task OnInitializedAsync()
     {
         _books = [new SavedBook(0, Sample.Title, Sample.Text), .. await Store.ListAsync()];
@@ -148,6 +174,14 @@
         _book = Book.Parse(_books[index].Title, _books[index].Text);
         _chapter = 0;
         _messages.Clear();
+    }
+
+    private static QuoteHighlight? FindQuoteHighlight(string text, string? quote)
+    {
+        if (string.IsNullOrEmpty(quote)) return null;
+        var index = text.IndexOf(quote, StringComparison.OrdinalIgnoreCase);
+        if (index < 0) return null;
+        return new QuoteHighlight(text[..index], quote, text[(index + quote.Length)..]);
     }
 
     private async Task AddBook(InputFileChangeEventArgs e)
@@ -207,6 +241,7 @@
             reply.Text = result.Text;
             reply.Sources = result.Sources;
             reply.ShowSources = result.Type == AnswerType.Search;
+            reply.VerifiedQuote = result.VerifiedQuote;
             if (result.Type == AnswerType.Help) reply.Css = "helper help";
         }
         catch (Exception error)

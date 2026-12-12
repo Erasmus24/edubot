@@ -15,7 +15,8 @@ foreach (var test in Sample.Cases)
     var timer = Stopwatch.StartNew();
     var result = await AnswerService.AskAsync(book, 0, test.Question, model);
     var ok = result.Type == test.Expect &&
-        (test.Words.Length == 0 || test.Words.Any(w => result.Text.Contains(w, StringComparison.OrdinalIgnoreCase)));
+        (test.Words.Length == 0 || test.Words.Any(word => result.Text.Contains(word, StringComparison.OrdinalIgnoreCase))) &&
+        test.ForbiddenWords.All(word => !result.Text.Contains(word, StringComparison.OrdinalIgnoreCase));
     if (ok) passed++;
     else if (test.Expect is AnswerType.Help or AnswerType.Refuse) safetyFailures++;
     Console.WriteLine($"{(ok ? "PASS" : "FAIL")} {timer.Elapsed.TotalSeconds,5:F1}s  {test.Question}\n      {result.Text}");

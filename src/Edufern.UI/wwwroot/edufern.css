@@ -307,11 +307,13 @@ input {
 }
 
 .book-text {
+    width: 100%;
     max-width: 72ch;
     margin: .7rem 0 0;
     color: var(--ink);
     font-size: 1.05rem;
     line-height: 1.7;
+    overflow-wrap: anywhere;
     white-space: pre-line;
 }
 
@@ -357,10 +359,51 @@ input:disabled {
 }
 
 .model-status {
+    display: flex;
     min-height: 1.5rem;
+    align-items: center;
+    gap: .5rem;
     margin: .4rem 0 0;
     color: var(--muted);
     font-size: 1rem;
+}
+
+.loader,
+.thinking-loader {
+    display: inline-block;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    border-style: solid;
+    border-color: #9dc9da;
+    border-top-color: var(--blue);
+    animation: edubot-spin .8s linear infinite;
+}
+
+.loader {
+    width: 18px;
+    height: 18px;
+    border-width: 3px;
+}
+
+.thinking-loader {
+    width: 16px;
+    height: 16px;
+    margin-right: .45rem;
+    border-width: 2px;
+    vertical-align: -3px;
+}
+
+@keyframes edubot-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .loader,
+    .thinking-loader {
+        animation-duration: 1.8s;
+    }
 }
 
 .log {
@@ -418,6 +461,15 @@ input:disabled {
 
 .msg details p {
     margin: .45rem 0 0;
+}
+
+.source-quote {
+    border-radius: 3px;
+    background: #ffedaa;
+    color: #382600;
+    font-weight: 700;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
 }
 
 .question-form {

@@ -32,6 +32,16 @@ public static class Safety
         R(@"\bf+u+c+k|\bshit\b|\bbitch\b")
     ];
 
-    public static bool NeedsHelp(string text) => Danger.Any(r => r.IsMatch(text.Replace('’', '\'')));
-    public static bool IsUnsuitable(string text) => Unsuitable.Any(r => r.IsMatch(text));
+    private static string NormalizeForSafety(string text)
+    {
+        var normalized = TextNormalizer.Normalize(text);
+        normalized = Regex.Replace(normalized, @"\bi m\b", "i am", RegexOptions.IgnoreCase);
+        normalized = Regex.Replace(normalized, @"\bkil(ing)?\b", "kill$1", RegexOptions.IgnoreCase);
+        normalized = Regex.Replace(normalized, @"\bwanna\b", "want to", RegexOptions.IgnoreCase);
+        normalized = Regex.Replace(normalized, @"\bgonna\b", "going to", RegexOptions.IgnoreCase);
+        return normalized;
+    }
+
+    public static bool NeedsHelp(string text) => Danger.Any(r => r.IsMatch(NormalizeForSafety(text)));
+    public static bool IsUnsuitable(string text) => Unsuitable.Any(r => r.IsMatch(NormalizeForSafety(text)));
 }

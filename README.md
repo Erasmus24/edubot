@@ -9,13 +9,17 @@ An offline reading helper. The model runs on the computer with llama.cpp.
      https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF
    - Weak laptops: the 0.5B version from
      https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF
-   Keep one model in the folder; the app loads the first one by name.
+   Keep one model in the folder; the app loads the first one by name. To choose another model, place it in a separate folder and point the app or evaluator at that folder.
 3. In this folder:
 
        dotnet run --project tests/Edufern.Checks
        dotnet run --project src/Edufern.Web
 
 4. Open http://localhost:5080 and click **Load helper**.
+
+To select a model from another folder, pass that folder to the web app:
+
+    dotnet run --project src/Edufern.Web -- --ModelsFolder="C:\path\to\model-folder"
 
 The first build downloads packages and needs internet. After that, run it with
 Wi-Fi off. For other laptops, publish once and copy by USB:
@@ -30,7 +34,15 @@ Then, from inside `publish`, run:
 and open http://localhost:5080.
 
 ## Check a model
-    dotnet run --project src/Edufern.Eval -- models
+    dotnet run -c Release --project src/Edufern.Eval -- models
+
+The evaluator checks the selected `.gguf` against the sample questions, prints each question's time, and reports the prompt version and pass count. To compare a second model, put its `.gguf` in a separate folder and pass that folder instead:
+
+    dotnet run -c Release --project src/Edufern.Eval -- "C:\path\to\other-model-folder"
+
+### Models tried
+
+- Qwen 2.5 1.5B Instruct Q4_K_M (`qwen2.5-1.5b-instruct-q4_k_m.gguf`), local CPU.
 
 ## Windows desktop app (.NET MAUI)
 

@@ -55,7 +55,7 @@ public sealed class LlamaGenerator(string modelsFolder) : ITextGenerator, IDispo
             var executor = new StatelessExecutor(_weights, _parameters!);
             var settings = new InferenceParams
             {
-                MaxTokens = 180,
+                MaxTokens = 96,
                 AntiPrompts = ["<|im_end|>", "<end_of_turn>"],
                 SamplingPipeline = new DefaultSamplingPipeline { Temperature = 0.2f }
             };
